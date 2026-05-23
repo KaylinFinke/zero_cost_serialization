@@ -265,7 +265,7 @@ namespace zero_cost_serialization {
 					v >>= std::numeric_limits<unsigned_type>::digits - size<N>();
 				} else {
 					v >>= r_shift;
-					v &= std::numeric_limits<unsigned_type>::max() >> (std::numeric_limits<unsigned_type>::digits - size<N>());
+					v &= unsigned_type(std::numeric_limits<unsigned_type>::max() >> (std::numeric_limits<unsigned_type>::digits - size<N>()));
 				}
 				return static_cast<int_type<N>>(v);
 			} else
@@ -368,7 +368,7 @@ namespace zero_cost_serialization {
 
 				if constexpr (std::numeric_limits<unsigned_type>::digits not_eq size<N>()) {
 					auto v = extract<alias_type, native_offset<N>()>(s);
-					v &= ~mask;
+					v &= unsigned_type(~mask);
 					if constexpr (l_shift + size<N>() == std::numeric_limits<unsigned_type>::digits)
 						v |= (static_cast<unsigned_type>(value) << l_shift);
 					else
@@ -754,11 +754,11 @@ namespace std {
 		constexpr auto trailing_bits = bit_size % std::numeric_limits<unsigned char>::digits;
 		auto s = std::span(b.s). template subspan<0, bit_size / std::numeric_limits<unsigned char>::digits>();
 		auto update_hash = [](auto h, auto v) { h ^= std::to_integer<decltype(h)>(v); h *= 0x100000001b3; return h; };
-		auto hash = std::accumulate(s.begin(), s.end(), UINT64_C(0xcbf29ce484222325), update_hash);
+		auto h = std::accumulate(s.begin(), s.end(), UINT64_C(0xcbf29ce484222325), update_hash);
 		if constexpr (trailing_bits)
-			return std::hash<decltype(hash)>{}(update_hash(hash, b.s.back() & ~(std::byte{ std::numeric_limits<unsigned char>::max() } << trailing_bits)));
+			return std::hash<decltype(h)>{}(update_hash(h, b.s.back() & ~(std::byte{ std::numeric_limits<unsigned char>::max() } << trailing_bits)));
 		else
-			return std::hash<decltype(hash)>{}(hash);
+			return std::hash<decltype(h)>{}(h);
 	}};
 
 	template <typename... Ts>
