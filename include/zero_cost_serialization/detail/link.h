@@ -85,7 +85,7 @@ namespace zero_cost_serialization::detail {
 		return detail::val_helper<T>(std::forward<R>(rng), x, std::index_sequence_for<P...>(), proj...);
 	}
 
-	constexpr auto index_for(detail::link x)
+	[[maybe_unused]] constexpr auto index_for(detail::link x)
 	{
 		return std::size_t(std::size_t(x) - 1);
 	}
@@ -96,7 +96,7 @@ namespace std
 	template <>
 	struct hash<zero_cost_serialization::detail::link>
 	{
-		constexpr auto operator()(zero_cost_serialization::detail::link x) const noexcept
+		[[maybe_unused]] constexpr auto operator()(zero_cost_serialization::detail::link x) const noexcept
 		{
 			return std::size_t(x);
 		}

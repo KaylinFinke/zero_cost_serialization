@@ -5,7 +5,7 @@
 #include "zero_cost_serialization/strict_alias.h"
 #include "zero_cost_serialization/interchange_float.h"
 #include "zero_cost_serialization/serializable.h"
-#include "zero_cost_serialization/detail/warning.h"
+#include "zero_cost_serialization/warning.h"
 
 #include <algorithm>
 #include <array>
@@ -47,8 +47,16 @@ namespace zero_cost_serialization {
 			using value_type = std::size_t;
 			using difference_type = std::ptrdiff_t;
 			constexpr auto operator*() const noexcept { return i; }
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Weffc++")
 			constexpr auto operator++() noexcept -> decltype(auto) { ++i; return *this; }
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
+
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Weffc++")
 			[[maybe_unused]] constexpr auto operator++(int) noexcept { auto copy = *this; ++* this; return copy; }
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
+
 			constexpr auto operator<=>(const integer_iterator&) const noexcept = default;
 			value_type i;
 		};
@@ -261,8 +269,8 @@ namespace zero_cost_serialization {
 				auto v = extract<alias_type, native_offset<N>()>(s);
 
 				if constexpr (std::signed_integral<underlying_type>) {
-					v <<= std::numeric_limits<unsigned_type>::digits - r_shift - size<N>();
-					v >>= std::numeric_limits<unsigned_type>::digits - size<N>();
+					v = alias_type(v << (std::numeric_limits<unsigned_type>::digits - r_shift - size<N>()));
+					v = alias_type(v >> (std::numeric_limits<unsigned_type>::digits - size<N>()));
 				} else {
 					v >>= r_shift;
 					v &= unsigned_type(std::numeric_limits<unsigned_type>::max() >> (std::numeric_limits<unsigned_type>::digits - size<N>()));
@@ -361,8 +369,8 @@ namespace zero_cost_serialization {
 
 				constexpr auto mask = []() consteval {
 					auto m = std::numeric_limits<unsigned_type>::max();
-					m >>= std::numeric_limits<unsigned_type>::digits - size<N>();
-					m <<= l_shift;
+					m = unsigned_type(m >> (std::numeric_limits<unsigned_type>::digits - size<N>()));
+					m = unsigned_type(m << l_shift);
 					return m;
 				}();
 
@@ -370,7 +378,7 @@ namespace zero_cost_serialization {
 					auto v = extract<alias_type, native_offset<N>()>(s);
 					v &= unsigned_type(~mask);
 					if constexpr (l_shift + size<N>() == std::numeric_limits<unsigned_type>::digits)
-						v |= (static_cast<unsigned_type>(value) << l_shift);
+						v |= static_cast<alias_type>(static_cast<unsigned_type>(value) << l_shift);
 					else
 						v |= (static_cast<unsigned_type>(value) << l_shift) & mask;
 
@@ -541,18 +549,18 @@ namespace zero_cost_serialization {
 			return get_value<0>();
 		}
 
-		constexpr auto operator=(runtime_type<0>&& t) & noexcept
+		constexpr auto operator=(runtime_type<0>&& t) & noexcept -> decltype(auto)
 		{
 			static_assert(has_conversion());
 			set_value(t);
-			return t;
+			return *this;
 		}
 
-		constexpr auto operator=(const runtime_type<0>& t) & noexcept
+		constexpr auto operator=(const runtime_type<0>& t) & noexcept -> decltype(auto)
 		{
 			static_assert(has_conversion());
 			set_value(t);
-			return t;
+			return *this;
 		}
 
 		template <typename T>
@@ -561,8 +569,11 @@ namespace zero_cost_serialization {
 		{
 			return [this]<std::size_t... Is>(const std::index_sequence<Is...>&)
 			{
-				ZERO_COST_SERIALIZATION_MISSING_BRACES
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wmissing-braces")
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 5246)
 				return T{ this->get_value<Is>()... };
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 			}(std::index_sequence_for<Ts...>());
 		}
 
@@ -572,11 +583,14 @@ namespace zero_cost_serialization {
 			{
 				auto o = std::strong_ordering::equal;
 				((o = o == std::strong_ordering::equal ? l.template get_value<Is>() <=> r.template get_value<Is>() : o), ...);
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wnrvo")
 				return o;
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 			}(std::index_sequence_for<Ts...>(), a, b);
 		}
 
-		friend constexpr auto operator==(const bitfield& a, const bitfield& b) noexcept requires (zero_cost_serialization::detail::is_integral_bitfield_element_v<Ts> and ...)
+		[[maybe_unused]] friend constexpr auto operator==(const bitfield& a, const bitfield& b) noexcept requires (zero_cost_serialization::detail::is_integral_bitfield_element_v<Ts> and ...)
 		{
 			return a <=> b == std::strong_ordering::equal;
 		}
@@ -587,11 +601,14 @@ namespace zero_cost_serialization {
 			{
 				auto o = std::partial_ordering::equivalent;
 				((o = o == std::partial_ordering::equivalent ? l.template get_value<Is>() <=> r.template get_value<Is>() : o), ...);
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wnrvo")
 				return o;
+				ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 			}(std::index_sequence_for<Ts...>(), a, b);
 		}
 
-		friend constexpr auto operator==(const bitfield& a, const bitfield& b) noexcept requires (zero_cost_serialization::detail::is_float_bitfield_element_v<Ts> or ...)
+		[[maybe_unused]] friend constexpr auto operator==(const bitfield& a, const bitfield& b) noexcept requires (zero_cost_serialization::detail::is_float_bitfield_element_v<Ts> or ...)
 		{
 			return a <=> b == std::partial_ordering::equivalent;
 		}

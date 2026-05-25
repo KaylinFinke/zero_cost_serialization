@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <span>
 #include <memory>
-#include "zero_cost_serialization/detail/warning.h"
+#include "zero_cost_serialization/warning.h"
 
 namespace zero_cost_serialization {
 	template <typename T, typename U>

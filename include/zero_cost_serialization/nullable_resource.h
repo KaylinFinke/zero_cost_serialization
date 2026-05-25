@@ -35,7 +35,7 @@ namespace zero_cost_serialization
 			return null_value != value;
 		}
 
-		constexpr auto operator=(std::nullptr_t) noexcept -> decltype(auto)
+		[[maybe_unused]] constexpr auto operator=(std::nullptr_t) noexcept -> decltype(auto)
 		{
 			value = null_value;
 			return *this;
@@ -77,7 +77,7 @@ namespace zero_cost_serialization
 			return rs.value == t;
 		}
 
-		friend constexpr auto swap(nullable_resource& a, nullable_resource& b) noexcept
+		[[maybe_unused]] friend constexpr auto swap(nullable_resource& a, nullable_resource& b) noexcept
 		{
 			using std::swap;
 			swap(a.value, b.value);
