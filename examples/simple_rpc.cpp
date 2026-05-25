@@ -110,6 +110,9 @@ namespace net
 	using dragon_result = zero_cost_serialization::bitfield < std::integral_constant < ::dragon_result, ::dragon_result{ 8 } >> ;
 }
 
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 //Define server and client runtime representations of a dragon.
 namespace server {
 	struct dragon
@@ -131,6 +134,7 @@ namespace client {
 		dragon_color color;
 	};
 }
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 namespace server {
 	//Messages the server sends to us.
@@ -154,6 +158,9 @@ namespace server {
 //define some state objects for our server and client representation. 
 //This is mostly a set of network buffers, and the status of the dragon as known to this entity.
 namespace server {
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 	struct user_context {
 		bool told_dragon;
 		std::size_t in_size, out_size;
@@ -179,6 +186,7 @@ namespace client {
 		std::array<std::byte, 1024> out;
 	};
 }
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 namespace client {
 	//Messages the client sends to the server.
@@ -536,6 +544,8 @@ bool client::handle_attack_result::operator()(client::user_context* usr, const u
 	if (result > dragon_result::last) std::terminate();
 	if ((not usr->has_dragon or usr->active_dragon.id != id) and result != dragon_result::no_dragon) std::terminate();
 
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wcovered-switch-default")
 	switch (result) {
 	case dragon_result::no_dragon:
 		std::cout << std::format("knight {} swung at a dragon but she was already slain!\n", usr->id);
@@ -551,9 +561,11 @@ bool client::handle_attack_result::operator()(client::user_context* usr, const u
 		std::cout << std::format("knight {} has killed a dragon named {}!\n", usr->id, usr->active_dragon.name);
 		break;
 	case dragon_result::last:
+	default:
 		//server sent us a bad value; don't know how to continue.
 		std::terminate();
 	}
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 	return true;
 }

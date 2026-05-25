@@ -7,6 +7,7 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include "zero_cost_serialization/warning.h"
 
 template <std::size_t N>
 consteval auto make_braces() noexcept
@@ -16,7 +17,10 @@ consteval auto make_braces() noexcept
 	for (std::size_t i = 0; i not_eq s.size(); ++i)
 		s.at(i) = "{},"sv[i % 3];
 	s.back() = {};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wnrvo")
 	return s;
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 }
 
 constexpr auto digits_n(std::integral auto t) noexcept
@@ -64,7 +68,10 @@ consteval auto make_binds() noexcept
 		v = v.subspan(1);
 	}
 	s.back() = {};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wnrvo")
 	return s;
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 }
 
 template <std::size_t N>

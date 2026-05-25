@@ -2,13 +2,17 @@
 #define E7FA552B69C64F93ABD4FB1234A506F1
 #ifdef E7FA552B69C64F93ABD4FB1234A506F1
 #include "zero_cost_serialization/detail/platform.h"
-#include "zero_cost_serialization/detail/warning.h"
+#include "zero_cost_serialization/warning.h"
 #include "zero_cost_serialization/constraint.h"
 #include "zero_cost_serialization/detail/error.h"
 #include <climits>
 
 namespace zero_cost_serialization
 {
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820 4625 4626)
 	template <typename EF>
 	struct scope_exit
 	{
@@ -45,10 +49,15 @@ namespace zero_cost_serialization
 		ZERO_COST_SERIALIZATION_NO_UNIQUE_ADDRESS EF exitfun;
 		bool enabled = { true };
 	};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 	template <typename EF>
 	scope_exit(EF) -> scope_exit<EF>;
 
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820 4625 4626)
 	template <typename EF>
 	struct scope_fail
 	{
@@ -87,10 +96,15 @@ namespace zero_cost_serialization
 		ZERO_COST_SERIALIZATION_NO_UNIQUE_ADDRESS EF exitfun;
 		unsigned enabled;
 	};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 	template <typename EF>
 	scope_fail(EF) -> scope_fail<EF>;
 
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820 4625 4626)
 	template <typename EF>
 	struct scope_success
 	{
@@ -127,12 +141,16 @@ namespace zero_cost_serialization
 		ZERO_COST_SERIALIZATION_NO_UNIQUE_ADDRESS EF exitfun;
 		unsigned enabled;
 	};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 	template <typename EF>
 	scope_success(EF) -> scope_success<EF>;
 
 	namespace detail
 	{
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 		template <typename T>
 		struct holder
 		{
@@ -145,11 +163,15 @@ namespace zero_cost_serialization
 
 			ZERO_COST_SERIALIZATION_NO_UNIQUE_ADDRESS T value = {};
 		};
-
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 		template <typename T, typename U>
 		holder(T, U) -> holder<T>;
 	}
-
+	
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wpadded")
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820 4868 4625 4626 4355)
 	template <typename R, typename D>
 	class unique_resource
 	{
@@ -168,7 +190,6 @@ namespace zero_cost_serialization
 				and (std::is_nothrow_constructible_v<RS, decltype(r)> or std::is_constructible_v<RS, decltype(r)&>)
 				and (std::is_nothrow_constructible_v<D, decltype(d)> or std::is_constructible_v<D, decltype(d)&>))
 			: resource{ std::forward<decltype(r)>(r), zero_cost_serialization::scope_fail{[&] { d(r); }} }
-ZERO_COST_SERIALIZATION_THIS_USED_IN_MEMBER_INIT
 			, deleter{ std::forward<decltype(d)>(d), zero_cost_serialization::scope_fail{[&,this] { d(get()); }} }
 			, enabled{true}
 			{}
@@ -264,6 +285,7 @@ ZERO_COST_SERIALIZATION_THIS_USED_IN_MEMBER_INIT
 			reset();
 		}
 	};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 
 	template <typename R, typename D>
 	unique_resource(R, D) -> unique_resource<R, D>;

@@ -126,9 +126,16 @@ static_assert(zero_cost_serialization::is_serializable_v<B1>);
 struct T1 { B1 a; u16 b; };
 static_assert(not ::is_zero_cost_serialization or zero_cost_serialization::is_serializable_v<T1>);
 static_assert(not ::is_zero_cost_serialization or zero_cost_serialization::is_serializable_v<const T1>);
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 struct T2 { B1 a; i16 b; u8 c; };
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 static_assert(not zero_cost_serialization::is_serializable_v<T2>);
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4626 5027)
 struct T3 { const B1 a; u16 b; };
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 static_assert(not zero_cost_serialization::is_serializable_v<T3>);
 struct T4 { u16 a; u8 b, c; alignas(u32) B<I64<64>> d; };
 static_assert(not ::is_zero_cost_serialization or zero_cost_serialization::is_serializable_v<T4>);
@@ -168,7 +175,11 @@ static_assert(zero_cost_serialization::detail::strict_alias<const int(* volatile
 static_assert(zero_cost_serialization::detail::strict_alias<int (* const*)(int*), int (* volatile*)(int*)>);
 static_assert(not zero_cost_serialization::detail::strict_alias<int (Foo::*)() const, int (Foo::*)()>);
 static_assert(not zero_cost_serialization::detail::strict_alias<int (*)(int*), int (*)(const int*)>);
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 5266)
+ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wignored-qualifiers")
 static_assert(not zero_cost_serialization::detail::strict_alias<const int (*)(int*), int (*)(int*)>);
+ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 static_assert(zero_cost_serialization::detail::strict_alias<int (*)(int* const), int (*)(int*)>);
 static_assert(not zero_cost_serialization::detail::strict_alias<std::pair<int, int>, std::pair<const int, int>>);
 
@@ -299,6 +310,8 @@ int main()
 		}
 	};
 
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4626)
 	struct throws_fn
 	{
 		[[maybe_unused]] throws_fn() = default;
@@ -307,9 +320,13 @@ int main()
 		[[maybe_unused]] void operator()(const throws&) const noexcept {}
 		void operator()(const int&) const noexcept {}
 	};
+	ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 #endif
 	{
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 5027)
 		auto rs = zero_cost_serialization::unique_resource{ 0, [&](int) { test_scope_guard = 6; } };
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 		assert(7 == test_scope_guard);
 	}
 	assert(6 == test_scope_guard);
@@ -317,7 +334,10 @@ int main()
 #if ZERO_COST_SERIALIZATION_HAS_EXCEPTIONS
 	try {
 		auto f = [&](const auto&) {test_scope_guard = 6; };
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 5027)
 		auto rs = zero_cost_serialization::unique_resource<throws, decltype(f)> {0, f};
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 		assert(false);
 	}
 	catch (...) {
@@ -325,7 +345,10 @@ int main()
 	}
 	test_scope_guard = 7;
 	try {
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 5027)
 		auto rs = zero_cost_serialization::unique_resource<int, throws_fn>{ 0, throws_fn{} };
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 		assert(false);
 	}
 	catch (...) {
@@ -337,12 +360,15 @@ int main()
 		{
 			void operator()(std::uint_least32_t, char) {}
 		};
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 		struct TestFunT
 		{
 			std::uint_least32_t a;
 			char b;
 		};
-
+		ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 		struct TestFun2
 		{
 			void operator()() {}
@@ -420,6 +446,8 @@ int main()
 	struct foobar { zero_cost_serialization::bitfield<U32<32>> a; zero_cost_serialization::bitfield<zero_cost_serialization::float_constant<float, 24, 8, u32>> b[2]; };
 	alignas(foobar) std::byte buf[sizeof(std::uint32_t) + sizeof(float[2])]{};
 
+	static_assert(zero_cost_serialization::bitfield<U32<32>>{} == zero_cost_serialization::bitfield<U32<32>>{});
+
 	auto fun = [](std::uint32_t uu, zero_cost_serialization::bitfield<zero_cost_serialization::float_constant<float, 24, 8, u32>>(&a)[2])
 	{
 		std::cout << uu << std::endl;
@@ -471,7 +499,11 @@ int main()
 		struct node
 		{
 			zero_cost_serialization::map::color color;
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE(msvc, 4820)
 			zero_cost_serialization::map::link left;
+			ZERO_COST_SERIALIZATION_WARNING_DISABLE_POP
 			zero_cost_serialization::map::link right;
 			zero_cost_serialization::map::link parent;
 			std::size_t value;
