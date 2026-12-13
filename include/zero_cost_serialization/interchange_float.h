@@ -47,17 +47,17 @@ namespace zero_cost_serialization {
 			}
 		}
 	}
-	/*Interprets an integral value as a binary floating point representation.
-	 converting the value to as close a representation as possible. If the
-	 implementation supports IEEE754 and the value does not represent NaN the
-	 result is exact. On some obscure platforms that support IEEE and have a
-	 compatible layout to allow bit_cast, the 'quietness' of a NaN value may
-	 not be preserved. This is merely a theoretical consideration -- signaling
-	 NaN values are automatically quieted anyway in many cases. If the implementation
-	 does not support the bit_cast fast path the value of the bits encoded in the
-	 mantissa are not preserved for NaNs. This is also mandated by the standard for
-	 NaNs anyway, so these two limitations while being an implementation detail are
-	 not of practical concern.*/
+	// Interprets an integral value as a binary floating point representation.
+	// converting the value to as close a representation as possible. If the
+	// implementation supports IEEE754 and the value does not represent NaN the
+	// result is exact. On some obscure platforms that support IEEE and have a
+	// compatible layout to allow bit_cast, the 'quietness' of a NaN value may
+	// not be preserved. This is merely a theoretical consideration -- signaling
+	// NaN values are automatically quieted anyway in many cases. If the implementation
+	// does not support the bit_cast fast path the value of the bits encoded in the
+	// mantissa are not preserved for NaNs. This is also mandated by the standard for
+	// NaNs anyway, so these two limitations while being an implementation detail are
+	// not of practical concern.
 	template <std::floating_point F, int M, int E, std::integral T>
 	requires (std::numeric_limits<T>::digits >= (M + E) - std::is_signed_v<T>)
 	F to_float(const T& t) noexcept
@@ -109,14 +109,14 @@ namespace zero_cost_serialization {
 		}
 	}
 
-	/*returns a T with the low M+E bits representing an IEEE754 binary encoded float
-	 even if the platform doesn't support this natively. If the  implementation supports
-	 IEEE754 and the value does not represent NaN the result is exact. NaN values are
-	 converted to a qNaN for interchange as specified by IEEE754-2008. If the floating
-	 point value has a magnitude exceeding the interchange format the value is encoded
-	 as +/-INF. If the floating point value cannot be represented exactly in the
-	 interchange format, it is rounded to the current environment rounding method. If the
-	 result is an integral number that can't be represented in M bits, it's rounded to even.*/
+	// returns a T with the low M+E bits representing an IEEE754 binary encoded float
+	// even if the platform doesn't support this natively. If the  implementation supports
+	// IEEE754 and the value does not represent NaN the result is exact. NaN values are
+	// converted to a qNaN for interchange as specified by IEEE754-2008. If the floating
+	// point value has a magnitude exceeding the interchange format the value is encoded
+	// as +/-INF. If the floating point value cannot be represented exactly in the
+	// interchange format, it is rounded to the current environment rounding method. If the
+	// result is an integral number that can't be represented in M bits, it's rounded to even.
 	template <std::integral T, int M, int E, std::floating_point F>
 	requires (std::numeric_limits<T>::digits >= (M + E) - std::is_signed_v<T>)
 	T from_float(const F& f) noexcept

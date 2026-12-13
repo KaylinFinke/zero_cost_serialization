@@ -120,14 +120,14 @@ namespace zero_cost_serialization {
 				auto copy = data;
 				((std::get<Is>(ptrs) = unpack_element<Ts>(copy)), ...);
 
-				if constexpr (std::is_void_v<R>) 
+				if constexpr (std::is_void_v<R>)
 					std::apply(std::forward<F>(f), std::tuple_cat(std::forward<Args>(args), std::forward_as_tuple((repack_element<Ts>(std::get<Is>(ptrs)))...)));
-				else 
+				else
 					return std::apply(std::forward<F>(f), std::tuple_cat(std::forward<Args>(args), std::forward_as_tuple((repack_element<Ts>(std::get<Is>(ptrs)))...)));
 			} else {
 				if constexpr (std::is_void_v<decltype(std::apply(std::forward<F>(f), std::forward<Args>(args)))>)
 					std::apply(std::forward<F>(f), std::forward<Args>(args));
-				else 
+				else
 					return std::apply(std::forward<F>(f), std::forward<Args>(args));
 			}
 		}

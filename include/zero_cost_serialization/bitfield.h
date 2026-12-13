@@ -678,9 +678,9 @@ namespace zero_cost_serialization {
 		template <std::size_t N>
 		static consteval auto native_offset() noexcept
 		{
-			if constexpr (constexpr auto off = native_offset<N, native_type<N>, true>(); off not_eq bytes) 
+			if constexpr (constexpr auto off = native_offset<N, native_type<N>, true>(); off not_eq bytes)
 				return off;
-			else 
+			else
 				return native_offset<N, native_type<N>, false>();
 		}
 

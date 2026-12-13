@@ -16,7 +16,7 @@ namespace zero_cost_serialization
 	template <typename EF>
 	struct scope_exit
 	{
-		[[nodiscard]] explicit scope_exit(auto&& fn) 
+		[[nodiscard]] explicit scope_exit(auto&& fn)
 			noexcept(std::is_nothrow_constructible_v<EF, decltype(fn)> or std::is_nothrow_constructible_v<EF, decltype(fn)&>)
 			requires(not std::is_same_v<std::remove_cvref_t<decltype(fn)>, scope_exit> and std::is_constructible_v<EF, decltype(fn)>)
 			ZERO_COST_SERIALIZATION_TRY
@@ -167,7 +167,7 @@ namespace zero_cost_serialization
 		template <typename T, typename U>
 		holder(T, U) -> holder<T>;
 	}
-	
+
 	ZERO_COST_SERIALIZATION_WARNING_DISABLE_PUSH
 	ZERO_COST_SERIALIZATION_WARNING_DISABLE(clang, "-Wpadded")
 	ZERO_COST_SERIALIZATION_WARNING_DISABLE(gcc, "-Wpadded")
@@ -198,7 +198,7 @@ namespace zero_cost_serialization
 			noexcept(std::is_nothrow_move_constructible_v<RS> and std::is_nothrow_move_constructible_v<D>)
 			: resource{ std::move_if_noexcept<RS>(other.resource.value), zero_cost_serialization::scope_fail{[]{}}}
 			, deleter{ std::move_if_noexcept<D>(other.deleter.value), zero_cost_serialization::scope_fail{[&]
-				{ 
+				{
 					if constexpr (std::is_nothrow_move_constructible_v<RS>)
 						if (other.enabled) {
 							other.release();
@@ -227,7 +227,7 @@ namespace zero_cost_serialization
 
 				if constexpr (not std::is_nothrow_move_assignable_v<D> and std::is_nothrow_move_assignable_v<RS>)
 					resource = std::move(other.resource);
-				
+
 				enabled = std::exchange(other.enabled, false);
 			}
 			return *this;
@@ -254,7 +254,7 @@ namespace zero_cost_serialization
 				resource = std::forward<decltype(r)>(r);
 			else
 				resource = std::as_const(r);
-			enabled = { true };			
+			enabled = { true };
 		}
 
 		auto get() const noexcept -> decltype(auto)
